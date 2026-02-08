@@ -37,3 +37,4 @@ B:\OneDrive - Amity University\Desktop\hcl hack\hcl\InventoryAPI\obj\Debug\net10
 B:\OneDrive - Amity University\Desktop\hcl hack\hcl\InventoryAPI\obj\Debug\net10.0\InventoryAPI.pdb
 B:\OneDrive - Amity University\Desktop\hcl hack\hcl\InventoryAPI\obj\Debug\net10.0\InventoryAPI.genruntimeconfig.cache
 B:\OneDrive - Amity University\Desktop\hcl hack\hcl\InventoryAPI\obj\Debug\net10.0\ref\InventoryAPI.dll
+B:\OneDrive - Amity University\Desktop\hcl hack\hcl\InventoryAPI\obj\Debug\net10.0\InventoryAPI.sourcelink.json
