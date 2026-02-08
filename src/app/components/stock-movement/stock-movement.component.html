@@ -1,0 +1,156 @@
+<div class="movement-container">
+  <div class="movement-header">
+    <h1>
+      @if (movementType() === 'IN') {
+        ↑ Stock In
+      } @else {
+        ↓ Stock Out
+      }
+    </h1>
+    <p class="subtitle">Record {{ movementType() === 'IN' ? 'incoming' : 'outgoing' }} stock movement</p>
+  </div>
+
+  @if (loading() && !item()) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading item details...</p>
+    </div>
+  } @else if (item()) {
+    <div class="item-info-card" [class.stock-in]="movementType() === 'IN'" [class.stock-out]="movementType() === 'OUT'">
+      <div class="item-header">
+        <h2>{{ item()!.name }}</h2>
+        <div class="current-stock">
+          <span class="label">Current Stock:</span>
+          <span class="value">{{ item()!.quantity }} units</span>
+        </div>
+      </div>
+      <div class="item-details">
+        <div class="detail-item">
+          <span class="label">Category:</span>
+          <span>{{ item()!.category }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Location:</span>
+          <span>📍 {{ item()!.location }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Min Stock:</span>
+          <span>{{ item()!.minimumStock }}</span>
+        </div>
+      </div>
+    </div>
+
+    @if (submitError()) {
+      <div class="error-banner">
+        ⚠️ {{ submitError() }}
+      </div>
+    }
+
+    <form [formGroup]="movementForm" (ngSubmit)="onSubmit()" class="movement-form">
+      <div class="form-section">
+        <h3>Movement Details</h3>
+
+        <div class="form-group">
+          <label for="quantity">
+            Quantity {{ movementType() === 'IN' ? 'to Add' : 'to Remove' }} *
+          </label>
+          <input
+            type="number"
+            id="quantity"
+            formControlName="quantity"
+            min="1"
+            [max]="movementType() === 'OUT' ? item()!.quantity : null"
+            placeholder="Enter quantity"
+            [class.invalid]="isFieldInvalid('quantity')"
+          />
+          @if (isFieldInvalid('quantity')) {
+            <span class="error-message">{{ getErrorMessage('quantity') }}</span>
+          }
+          @if (movementType() === 'OUT' && item()!.quantity === 0) {
+            <span class="warning-message">⚠️ No stock available</span>
+          }
+        </div>
+
+        @if (movementForm.get('quantity')?.value > 0) {
+          <div class="quantity-preview">
+            <div class="preview-row">
+              <span>Current Stock:</span>
+              <strong>{{ item()!.quantity }}</strong>
+            </div>
+            <div class="preview-icon">
+              {{ movementType() === 'IN' ? '➕' : '➖' }}
+            </div>
+            <div class="preview-row">
+              <span>Movement:</span>
+              <strong [class.positive]="movementType() === 'IN'" [class.negative]="movementType() === 'OUT'">
+                {{ movementType() === 'IN' ? '+' : '-' }}{{ movementForm.get('quantity')?.value }}
+              </strong>
+            </div>
+            <div class="preview-divider"></div>
+            <div class="preview-row final">
+              <span>New Stock:</span>
+              <strong [class.positive]="getNewQuantity() > item()!.minimumStock" 
+                      [class.warning]="getNewQuantity() <= item()!.minimumStock && getNewQuantity() > 0"
+                      [class.negative]="getNewQuantity() <= 0">
+                {{ getNewQuantity() }}
+              </strong>
+            </div>
+          </div>
+
+          @if (getNewQuantity() <= item()!.minimumStock && getNewQuantity() > 0) {
+            <div class="alert-warning">
+              ⚠️ Warning: New stock level will be at or below minimum stock ({{ item()!.minimumStock }})
+            </div>
+          }
+          @if (getNewQuantity() <= 0) {
+            <div class="alert-danger">
+              🚨 Alert: This will result in zero or negative stock!
+            </div>
+          }
+        }
+
+        <div class="form-group">
+          <label for="reason">Reason for Movement *</label>
+          <textarea
+            id="reason"
+            formControlName="reason"
+            rows="3"
+            [placeholder]="movementType() === 'IN' ? 'e.g., Purchase order #12345, Supplier delivery' : 'e.g., Customer order #67890, Internal use'"
+            [class.invalid]="isFieldInvalid('reason')"
+          ></textarea>
+          @if (isFieldInvalid('reason')) {
+            <span class="error-message">{{ getErrorMessage('reason') }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="performedBy">Performed By *</label>
+          <input
+            type="text"
+            id="performedBy"
+            formControlName="performedBy"
+            placeholder="Enter your name"
+            [class.invalid]="isFieldInvalid('performedBy')"
+          />
+          @if (isFieldInvalid('performedBy')) {
+            <span class="error-message">{{ getErrorMessage('performedBy') }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" routerLink="/inventory" [disabled]="loading()">
+          Cancel
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="loading() || (movementType() === 'OUT' && item()!.quantity === 0)">
+          @if (loading()) {
+            <span class="btn-spinner"></span>
+            Recording...
+          } @else {
+            Record {{ movementType() === 'IN' ? 'Stock In' : 'Stock Out' }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

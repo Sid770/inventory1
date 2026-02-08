@@ -1,0 +1,168 @@
+<div class="form-container">
+  <div class="form-header">
+    <h1>{{ isEditMode() ? '✏️ Edit Item' : '➕ Add New Item' }}</h1>
+    <p class="subtitle">{{ isEditMode() ? 'Update inventory item details' : 'Add a new item to your inventory' }}</p>
+  </div>
+
+  @if (submitError()) {
+    <div class="error-banner">
+      ⚠️ {{ submitError() }}
+    </div>
+  }
+
+  <form [formGroup]="inventoryForm" (ngSubmit)="onSubmit()" class="inventory-form">
+    <div class="form-section">
+      <h2>Basic Information</h2>
+      
+      <div class="form-group">
+        <label for="name">Item Name *</label>
+        <input
+          type="text"
+          id="name"
+          formControlName="name"
+          placeholder="e.g., Laptop Dell XPS 15"
+          [class.invalid]="isFieldInvalid('name')"
+        />
+        @if (isFieldInvalid('name')) {
+          <span class="error-message">{{ getErrorMessage('name') }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description *</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          rows="3"
+          placeholder="Detailed description of the item..."
+          [class.invalid]="isFieldInvalid('description')"
+        ></textarea>
+        @if (isFieldInvalid('description')) {
+          <span class="error-message">{{ getErrorMessage('description') }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category *</label>
+        <select
+          id="category"
+          formControlName="category"
+          [class.invalid]="isFieldInvalid('category')"
+        >
+          <option value="">Select a category</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+        @if (isFieldInvalid('category')) {
+          <span class="error-message">{{ getErrorMessage('category') }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Stock Information</h2>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="quantity">Current Quantity *</label>
+          <input
+            type="number"
+            id="quantity"
+            formControlName="quantity"
+            min="0"
+            placeholder="0"
+            [class.invalid]="isFieldInvalid('quantity')"
+          />
+          @if (isFieldInvalid('quantity')) {
+            <span class="error-message">{{ getErrorMessage('quantity') }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="minimumStock">Minimum Stock Level *</label>
+          <input
+            type="number"
+            id="minimumStock"
+            formControlName="minimumStock"
+            min="0"
+            placeholder="0"
+            [class.invalid]="isFieldInvalid('minimumStock')"
+          />
+          @if (isFieldInvalid('minimumStock')) {
+            <span class="error-message">{{ getErrorMessage('minimumStock') }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="unitPrice">Unit Price ($) *</label>
+        <input
+          type="number"
+          id="unitPrice"
+          formControlName="unitPrice"
+          min="0.01"
+          step="0.01"
+          placeholder="0.00"
+          [class.invalid]="isFieldInvalid('unitPrice')"
+        />
+        @if (isFieldInvalid('unitPrice')) {
+          <span class="error-message">{{ getErrorMessage('unitPrice') }}</span>
+        }
+      </div>
+
+      @if (inventoryForm.get('quantity')?.value && inventoryForm.get('unitPrice')?.value) {
+        <div class="value-display">
+          <strong>Total Value:</strong>
+          ${{ (inventoryForm.get('quantity')?.value * inventoryForm.get('unitPrice')?.value) | number: '1.2-2' }}
+        </div>
+      }
+    </div>
+
+    <div class="form-section">
+      <h2>Additional Details</h2>
+      
+      <div class="form-group">
+        <label for="supplier">Supplier *</label>
+        <input
+          type="text"
+          id="supplier"
+          formControlName="supplier"
+          placeholder="e.g., ABC Suppliers Inc."
+          [class.invalid]="isFieldInvalid('supplier')"
+        />
+        @if (isFieldInvalid('supplier')) {
+          <span class="error-message">{{ getErrorMessage('supplier') }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="location">Storage Location *</label>
+        <input
+          type="text"
+          id="location"
+          formControlName="location"
+          placeholder="e.g., Warehouse A, Shelf 5"
+          [class.invalid]="isFieldInvalid('location')"
+        />
+        @if (isFieldInvalid('location')) {
+          <span class="error-message">{{ getErrorMessage('location') }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" routerLink="/inventory" [disabled]="loading()">
+        Cancel
+      </button>
+      <button type="submit" class="btn-submit" [disabled]="loading()">
+        @if (loading()) {
+          <span class="btn-spinner"></span>
+          Saving...
+        } @else {
+          {{ isEditMode() ? 'Update Item' : 'Add Item' }}
+        }
+      </button>
+    </div>
+  </form>
+</div>

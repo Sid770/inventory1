@@ -1,0 +1,129 @@
+<div class="inventory-container">
+  <div class="page-header">
+    <div>
+      <h1>📦 Inventory Management</h1>
+      <p class="subtitle">Manage your inventory items efficiently</p>
+    </div>
+    <button class="btn-primary" routerLink="/inventory/new">
+      <span>➕</span> Add New Item
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        placeholder="Search by name, description, or supplier..."
+        [value]="searchTerm()"
+        (input)="onSearchChange($any($event.target).value)"
+        class="search-input"
+      />
+    </div>
+
+    <div class="category-filter">
+      <label>Category:</label>
+      <select
+        [value]="selectedCategory()"
+        (change)="onCategoryChange($any($event.target).value)"
+        class="category-select"
+      >
+        @for (cat of categories(); track cat) {
+          <option [value]="cat">{{ cat === 'all' ? 'All Categories' : cat }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading inventory...</p>
+    </div>
+  } @else if (filteredItems().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h2>No Items Found</h2>
+      <p>{{ searchTerm() || selectedCategory() !== 'all' ? 'Try adjusting your filters' : 'Start by adding your first inventory item' }}</p>
+      <button class="btn-primary" routerLink="/inventory/new">
+        Add First Item
+      </button>
+    </div>
+  } @else {
+    <!-- Items Grid -->
+    <div class="items-grid">
+      @for (item of filteredItems(); track item.id) {
+        <div class="item-card" [class]="getStockStatus(item)">
+          <div class="item-header">
+            <h3>{{ item.name }}</h3>
+            <span class="stock-badge" [class]="getStockStatus(item)">
+              {{ getStockLabel(item) }}
+            </span>
+          </div>
+
+          <p class="item-description">{{ item.description }}</p>
+
+          <div class="item-details">
+            <div class="detail-row">
+              <span class="label">Category:</span>
+              <span class="value">{{ item.category }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Quantity:</span>
+              <span class="value quantity">{{ item.quantity }} units</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Min Stock:</span>
+              <span class="value">{{ item.minimumStock }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Unit Price:</span>
+              <span class="value price">${{ item.unitPrice | number: '1.2-2' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Total Value:</span>
+              <span class="value total-value">${{ (item.quantity * item.unitPrice) | number: '1.2-2' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Supplier:</span>
+              <span class="value">{{ item.supplier }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Location:</span>
+              <span class="value">📍 {{ item.location }}</span>
+            </div>
+          </div>
+
+          <div class="item-actions">
+            <button class="btn-edit" [routerLink]="['/inventory', item.id, 'edit']">
+              ✏️ Edit
+            </button>
+            <button class="btn-stock-in" [routerLink]="['/inventory', item.id, 'stock-in']">
+              ↑ Stock In
+            </button>
+            <button class="btn-stock-out" [routerLink]="['/inventory', item.id, 'stock-out']">
+              ↓ Stock Out
+            </button>
+            <button class="btn-delete" (click)="deleteItem(item)">
+              🗑️ Delete
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-section">
+      <div class="summary-item">
+        <strong>Total Items:</strong> {{ filteredItems().length }}
+      </div>
+      <div class="summary-item">
+        <strong>Total Quantity:</strong> {{ getTotalQuantity() }} units
+      </div>
+      <div class="summary-item">
+        <strong>Total Value:</strong> ${{ getTotalValue() | number: '1.2-2' }}
+      </div>
+    </div>
+  }
+</div>
