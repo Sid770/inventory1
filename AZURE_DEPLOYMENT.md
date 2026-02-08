@@ -433,6 +433,82 @@ Test full application flow:
 
 ## 🐛 Troubleshooting
 
+### Issue: App Service URL not responding (404 or timeout)
+
+**Symptoms:**
+- URL like `https://your-app.azurewebsites.net/swagger` shows "This site can't be reached" or 404
+- App deployed successfully but not accessible
+
+**Solution:**
+
+**Step 1: Check if App is Running**
+1. Go to Azure Portal → Your App Service
+2. Check **Overview** page:
+   - Status should be **"Running"** (green light)
+   - If **"Stopped"**, click **"Start"**
+
+**Step 2: Check Deployment Status**
+1. Go to **"Deployment Center"** in your App Service
+2. Check if deployment completed successfully
+3. Look for any error messages in deployment logs
+
+**Step 3: Check Application Logs**
+1. Go to **"Log stream"** under Monitoring
+2. Wait for logs to appear (may take 30-60 seconds)
+3. Look for errors like:
+   ```
+   Failed to load configuration
+   Connection string not found
+   Application startup exception
+   ```
+
+**Step 4: Verify Configuration**
+1. Go to **"Configuration"** → **"Connection strings"**
+2. Ensure `AzureTableStorage` exists with correct value
+3. Go to **"Configuration"** → **"General settings"**
+4. Check:
+   - **Stack:** .NET 8 (or .NET 10 if using that)
+   - **Platform:** 64 Bit
+   - **Always On:** Off (not available in F1 tier)
+
+**Step 5: Check Swagger Configuration**
+1. For production, ensure Program.cs has:
+```csharp
+if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+```
+
+**Step 6: Restart the App Service**
+1. Go to **Overview**
+2. Click **"Restart"** at the top
+3. Wait 2-3 minutes
+4. Try accessing the URL again
+
+**Step 7: Check for Build Errors**
+1. Go to **"Console"** under Development Tools
+2. Navigate to site folder: `cd site/wwwroot`
+3. Check if `InventoryAPI.dll` exists: `dir`
+4. If files are missing, redeploy
+
+**Step 8: Test Basic Endpoint**
+- Try the root URL first: `https://your-app.azurewebsites.net`
+- Then try: `https://your-app.azurewebsites.net/api/inventory`
+- Finally try: `https://your-app.azurewebsites.net/swagger`
+
+**Step 9: Check KUDU Console**
+1. Go to: `https://your-app.scm.azurewebsites.net`
+2. Navigate to **Debug Console** → **CMD**
+3. Go to `site/wwwroot`
+4. Verify all application files are present
+
+**Common Fixes:**
+- **If 404 on all endpoints:** Application didn't deploy correctly. Redeploy.
+- **If Swagger works but API doesn't:** CORS or routing issue.
+- **If nothing works:** Check if using correct .NET version in App Service settings.
+
 ### Issue: Frontend shows CORS error
 
 **Solution:**
